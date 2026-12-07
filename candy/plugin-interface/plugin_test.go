@@ -78,4 +78,3 @@ func TestInterfaceVerb_Absent(t *testing.T) {
 		t.Errorf("expected fail for an absent interface, got %+v", res)
 	}
 }
-
