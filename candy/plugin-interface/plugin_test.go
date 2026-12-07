@@ -75,3 +75,7 @@ func TestInterfaceVerb_Absent(t *testing.T) {
 		t.Errorf("expected fail for an absent interface, got %+v", res)
 	}
 }
+
+func (c *fakeCC) InvokeProvider(context.Context, string, string, string, []byte, []byte) ([]byte, error) {
+	return nil, nil
+}
