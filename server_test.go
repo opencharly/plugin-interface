@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -17,6 +18,14 @@ func TestThePluginSeesTheInterfacesOfTheVenue(t *testing.T) {
 	venue := plugintest.NewVenue("")
 	plugin := plugintest.Start(t, "./cmd/serve", venue)
 	local := []check{{"equals": "127.0.0.1"}}
+	mtuText, err := os.ReadFile("/sys/class/net/lo/mtu")
+	if err != nil {
+		t.Fatal(err)
+	}
+	mtu, err := strconv.Atoi(strings.TrimSpace(string(mtuText)))
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, c := range []struct {
 		name string
 		with check
@@ -25,6 +34,7 @@ func TestThePluginSeesTheInterfacesOfTheVenue(t *testing.T) {
 		{"lo", check{}, ""},
 		{"lo", check{"present": false}, "lo is up with MTU"},
 		{"lo", check{"mtu": check{"ge": 1500}, "address": local}, ""},
+		{"lo", check{"mtu": check{"equals": mtu}}, ""}, // a number in the schema's matcher matches the kernel's decimal text
 		{"lo", check{"mtu": check{"lt": 1500}}, "mtu: "},
 		{"lo", check{"address": []check{{"equals": "127.0.0.1"}, {"equals": "127.0.0"}}}, `address: `},
 		{"lo", check{"address": check{"not": check{"equals": "127.0.0.1"}}}, "address: "},
