@@ -50,18 +50,33 @@ func TestThePluginSeesTheInterfacesOfTheVenue(t *testing.T) {
 	}
 }
 
+// A check that omits `present` expects the interface to be up: the schema's default is true. And the
+// observed text names the addresses when the check asked for them.
+func TestPresentAndTheAddressesInTheMessage(t *testing.T) {
+	plugin := plugintest.Start(t, "./cmd/serve", plugintest.NewVenue(""))
+	seen, failed := plugintest.Check(t.Context(), t, plugin, "interface", check{"name": "lo"}, check{"run_as": "daemon"})
+	if failed != "" || seen.ExitStatus != 0 || !strings.Contains(seen.Stdout+seen.Stderr, "the interface lo is up") {
+		t.Errorf("present omitted: observed %+v, error %q", seen, failed)
+	}
+	seen, failed = plugintest.Check(t.Context(), t, plugin, "interface", check{"name": "lo", "present": true, "address": check{"equals": "127.0.0.1"}}, check{"run_as": "daemon"})
+	if failed != "" || seen.ExitStatus != 0 || !strings.Contains(seen.Stdout+seen.Stderr, "and the addresses") || !strings.Contains(seen.Stdout+seen.Stderr, "127.0.0.1") {
+		t.Errorf("addresses in the message: observed %+v, error %q", seen, failed)
+	}
+}
+
 func TestAnInterfaceIsUpByItsFlag(t *testing.T) {
 	const wired = "2: eth0    inet 10.0.0.12/24 brd 10.0.0.255 scope global eth0\\       valid_lft forever\n" +
 		"2: eth0    inet 10.0.1.1 peer 10.0.1.2/32 scope global eth0\n" +
 		"2: eth0    inet6 fe80::1/64 scope link \\       valid_lft forever\n"
 	for output, want := range map[string]string{
-		"absent\n":               "does not exist  []",
-		"0x1002\n1500\n":         "is down 1500 []",
-		"0x1003\n1500\n" + wired: "is up 1500 [10.0.0.12 10.0.1.1 fe80::1]",
-		"0x9\n65536\n":           "is up 65536 []",
-		"0x1003\n":               "error",
-		"1500\n":                 "error",
-		"":                       "error",
+		"absent\n":                "does not exist  []",
+		"0x1002\n1500\n":          "is down 1500 []",
+		"0x1003\n1500\n" + wired:  "is up 1500 [10.0.0.12 10.0.1.1 fe80::1]",
+		"0x9\n65536\n":            "is up 65536 []",
+		"0x1003\n1500\n2: eth0\n": "is up 1500 []", // a short line is no address
+		"0x1003\n":                "error",
+		"1500\n":                  "error",
+		"":                        "error",
 	} {
 		is, err := read(output)
 		got := fmt.Sprintf("%s %s %v", is.state, is.mtu, is.address)
