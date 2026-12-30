@@ -13,7 +13,7 @@ type InterfaceCheck struct {
 
 	Name spec.Text `yaml:"name,omitempty" json:"name"`
 
-	Address spec.AddressChecks `yaml:"address,omitempty" json:"address,omitempty"`
+	Address spec.AddressChecks `yaml:"address,omitempty" json:"address,omitempty,omitzero"`
 
-	Mtu spec.Matcher `yaml:"mtu,omitempty" json:"mtu,omitempty"`
+	Mtu spec.Matcher `yaml:"mtu,omitempty" json:"mtu,omitempty,omitzero"`
 }
