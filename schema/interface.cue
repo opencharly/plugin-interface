@@ -1,5 +1,5 @@
-// The `interface` verb: whether a network interface is up, its addresses and its MTU. The fields beside it,
-// such as run_as and timeout, are spec's, not the verb's (D-VERB-3).
+// The `interface` verb: whether a network interface is up, its addresses and its MTU (D-INTERFACE-1). The fields beside it,
+// such as run_as and timeout, are spec's, not the verb's.
 //
 // params/cue_types_gen.go is generated from this file; params/params_test.go holds the two together.
 
